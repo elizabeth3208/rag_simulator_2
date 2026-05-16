@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elizabeth Reji | Product & AI Enthusiast</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #070b14;
+      --card: rgba(18, 25, 40, 0.72);
+      --glass: rgba(255, 255, 255, 0.06);
+      --primary: #7c5cff;
+      --secondary: #18c8ff;
+      --accent: #7ef9c6;
+      --text: #f5f7ff;
+      --muted: #a9b1c7;
+      --border: rgba(255,255,255,0.12);
+      --shadow: 0 10px 40px rgba(0,0,0,0.45);
+    }
+
+    body {
+      background: radial-gradient(circle at top left, rgba(124,92,255,0.18), transparent 35%),
+                  radial-gradient(circle at bottom right, rgba(24,200,255,0.12), transparent 30%),
+                  var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 40px;
+    }
+
+    .grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      z-index: -2;
+      mask-image: radial-gradient(circle at center, black 40%, transparent 90%);
+    }
+
+    .orb {
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.18;
+      z-index: -1;
+      animation: float 10s ease-in-out infinite alternate;
+    }
+
+    .orb.one {
+      background: #7c5cff;
+      top: -60px;
+      left: -40px;
+    }
+
+    .orb.two {
+      background: #18c8ff;
+      bottom: -80px;
+      right: -40px;
+      animation-delay: 2s;
+    }
+
+    @keyframes float {
+      from {
+        transform: translateY(0px) translateX(0px);
+      }
+      to {
+        transform: translateY(30px) translateX(20px);
+      }
+    }
+
+    .container {
+      max-width: 1250px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 28px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      backdrop-filter: blur(18px);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      padding: 30px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+
+    .profile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      box-shadow: 0 0 30px rgba(124,92,255,0.35);
+    }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      line-height: 1.1;
+    }
+
+    .tag {
+      color: var(--accent);
+      font-size: 0.92rem;
+      letter-spacing: 0.6px;
+    }
+
+    .bio {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--secondary);
+      margin-bottom: 16px;
+      font-weight: 700;
+    }
+
+    .contact,
+    .skills {
+      margin-top: 28px;
+    }
+
+    .contact-item {
+      padding: 12px 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      margin-bottom: 12px;
+      background: rgba(255,255,255,0.03);
+      transition: 0.3s ease;
+    }
+
+    .contact-item:hover {
+      transform: translateX(4px);
+      border-color: rgba(126,249,198,0.4);
+    }
+
+    .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+
+    .value {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .skill-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(124,92,255,0.16);
+      border: 1px solid rgba(124,92,255,0.3);
+      color: #e7ddff;
+      font-size: 0.86rem;
+      transition: 0.3s;
+    }
+
+    .chip:hover {
+      transform: translateY(-3px);
+      background: rgba(24,200,255,0.16);
+      border-color: rgba(24,200,255,0.4);
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .hero {
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: rgba(126,249,198,0.08);
+      top: -80px;
+      right: -60px;
+      filter: blur(20px);
+    }
+
+    .hero h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3rem;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #7c5cff, #18c8ff, #7ef9c6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      line-height: 1.8;
+      max-width: 800px;
+      font-size: 1rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 28px;
+    }
+
+    .stat {
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .stat h3 {
+      font-size: 2rem;
+      margin-bottom: 6px;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .stat p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    .panel {
+      padding: 28px;
+    }
+
+    .timeline {
+      position: relative;
+      margin-top: 20px;
+      padding-left: 24px;
+      border-left: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -31px;
+      top: 6px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), var(--accent));
+      box-shadow: 0 0 14px rgba(24,200,255,0.7);
+    }
+
+    .timeline-item h3 {
+      font-size: 1.05rem;
+      margin-bottom: 4px;
+    }
+
+    .timeline-item .meta {
+      color: var(--secondary);
+      font-size: 0.86rem;
+      margin-bottom: 10px;
+    }
+
+    .timeline-item p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.94rem;
+    }
+
+    .project-card {
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      margin-top: 18px;
+      transition: 0.35s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(124,92,255,0.45);
+    }
+
+    .project-card h4 {
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .project-card p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 0.92rem;
+    }
+
+    .project-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .project-tags span {
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(126,249,198,0.08);
+      border: 1px solid rgba(126,249,198,0.18);
+      color: var(--accent);
+      font-size: 0.76rem;
+    }
+
+    .footer {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      opacity: 0.75;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 10px;
+      height: 1.1rem;
+      background: var(--accent);
+      margin-left: 4px;
+      animation: blink 1s infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+
+    @media(max-width: 980px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      body {
+        padding: 20px;
+      }
+
+      .hero h2 {
+        font-size: 2.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="grid"></div>
+  <div class="orb one"></div>
+  <div class="orb two"></div>
+
+  <div class="container">
+
+    <aside class="sidebar card">
+      <div class="profile">
+        <div class="avatar">ER</div>
+        <h1>Elizabeth Reji</h1>
+        <div class="tag">AI x Product Thinking x User Experience</div>
+        <p class="bio">
+          Aspiring product professional passionate about building deeply personalized digital experiences through AI, empathy-driven design, and user-centric thinking.
+        </p>
+      </div>
+
+      <div class="contact">
+        <div class="section-title">Contact</div>
+
+        <div class="contact-item">
+          <div class="label">Email</div>
+          <div class="value">yourmail@email.com</div>
+        </div>
+
+        <div class="contact-item">
+          <div class="label">LinkedIn</div>
+          <div class="value">linkedin.com/in/yourprofile</div>
+        </div>
+
+        <div class="contact-item">
+          <div class="label">Portfolio</div>
+          <div class="value">yourportfolio.com</div>
+        </div>
+
+        <div class="contact-item">
+          <div class="label">Location</div>
+          <div class="value">Bengaluru, India</div>
+        </div>
+      </div>
+
+      <div class="skills">
+        <div class="section-title">Skills</div>
+
+        <div class="skill-grid">
+          <div class="chip">Product Thinking</div>
+          <div class="chip">AI Product Design</div>
+          <div class="chip">User Research</div>
+          <div class="chip">PRDs</div>
+          <div class="chip">JTBD</div>
+          <div class="chip">Figma</div>
+          <div class="chip">Wireframing</div>
+          <div class="chip">Google Maps UX</div>
+          <div class="chip">Problem Solving</div>
+          <div class="chip">Storytelling</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+
+      <section class="hero card">
+        <h2>
+          Designing <span class="gradient-text">human-centered</span><br>
+          AI products for the future<span class="cursor"></span>
+        </h2>
+
+        <p>
+          I enjoy identifying everyday friction points and reimagining experiences using AI, behavioral insight, and product strategy. Recently, I explored how navigation systems can become more personalized by understanding different user preferences instead of enforcing a single optimal route.
+        </p>
+
+        <div class="stats">
+          <div class="stat">
+            <h3 id="projects">0</h3>
+            <p>AI/Product Concepts</p>
+          </div>
+
+          <div class="stat">
+            <h3 id="research">0</h3>
+            <p>User Problems Explored</p>
+          </div>
+
+          <div class="stat">
+            <h3 id="frameworks">0</h3>
+            <p>PM Frameworks Applied</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-grid">
+
+        <div class="panel card">
+          <div class="section-title">Experience & Learning</div>
+
+          <div class="timeline">
+
+            <div class="timeline-item">
+              <h3>Independent Product Exploration</h3>
+              <div class="meta">2025 - Present</div>
+              <p>
+                Worked on AI-driven product improvement concepts focused on personalization, navigation intelligence, and user autonomy. Explored product frameworks such as JTBD, user empathy mapping, and structured PRD creation.
+              </p>
+            </div>
+
+            <div class="timeline-item">
+              <h3>Product Strategy & UX Research</h3>
+              <div class="meta">Self-Driven Learning</div>
+              <p>
+                Built structured product case studies, conducted qualitative thinking exercises, and practiced transforming user pain points into scalable product opportunities.
+              </p>
+            </div>
+
+            <div class="timeline-item">
+              <h3>AI-Augmented Product Thinking</h3>
+              <div class="meta">Exploration Area</div>
+              <p>
+                Interested in how AI can create adaptive experiences that feel intuitive, emotionally intelligent, and personalized without overwhelming users.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="panel card">
+          <div class="section-title">Featured Projects</div>
+
+          <div class="project-card">
+            <h4>Personalized Google Maps Navigation Concept</h4>
+            <p>
+              Reimagined navigation experiences by allowing users to choose routes aligned with their preferences such as scenic drives, familiarity, stress-free roads, or safer late-night paths. Proposed AI-driven route personalization instead of a one-size-fits-all routing engine.
+            </p>
+
+            <div class="project-tags">
+              <span>AI Personalization</span>
+              <span>UX Research</span>
+              <span>Google Maps</span>
+              <span>Product Strategy</span>
+            </div>
+          </div>
+
+          <div class="project-card">
+            <h4>Structured PRD Development Practice</h4>
+            <p>
+              Created product requirement documents using frameworks like JTBD and user empathy mapping to improve clarity in defining user problems, metrics, and solution approaches.
+            </p>
+
+            <div class="project-tags">
+              <span>PRD Writing</span>
+              <span>Frameworks</span>
+              <span>Problem Solving</span>
+            </div>
+          </div>
+
+          <div class="project-card">
+            <h4>User-Centered AI Exploration</h4>
+            <p>
+              Explored how AI systems can become more context-aware and emotionally aligned with user intent instead of simply optimizing for efficiency.
+            </p>
+
+            <div class="project-tags">
+              <span>Human-Centered AI</span>
+              <span>Behavior Design</span>
+              <span>Research Thinking</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel card">
+        <div class="section-title">Vision</div>
+
+        <p style="color: var(--muted); line-height: 1.9; font-size: 1rem;">
+          I want to build products that feel deeply personal, thoughtful, and emotionally aware. My long-term focus is at the intersection of AI, product strategy, and human behavior — creating technology that adapts to people instead of forcing people to adapt to technology.
+        </p>
+      </section>
+
+      <div class="footer">
+        Designed with futuristic glassmorphism UI • Single-file HTML Resume • Ready for deployment
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    const counters = [
+      { id: 'projects', target: 3 },
+      { id: 'research', target: 12 },
+      { id: 'frameworks', target: 6 }
+    ];
+
+    counters.forEach(counter => {
+      let current = 0;
+      const element = document.getElementById(counter.id);
+
+      const interval = setInterval(() => {
+        current++;
+        element.textContent = current;
+
+        if(current >= counter.target) {
+          clearInterval(interval);
+        }
+      }, 80);
+    });
+
+    document.querySelectorAll('.project-card, .chip, .contact-item').forEach(item => {
+      item.addEventListener('mousemove', (e) => {
+        const rect = item.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        item.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(124,92,255,0.18), rgba(255,255,255,0.03))`;
+      });
+
+      item.addEventListener('mouseleave', () => {
+        item.style.background = 'rgba(255,255,255,0.03)';
+      });
+    });
+  </script>
+
+</body>
+</html>
