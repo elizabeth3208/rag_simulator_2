@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RAG Simulator</title>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family: Inter, sans-serif;
+    }
+
+    body{
+      background:#0f172a;
+      color:white;
+      min-height:100vh;
+      padding:30px;
+      overflow-x:hidden;
+    }
+
+    .container{
+      max-width:1400px;
+      margin:auto;
+    }
+
+    .hero{
+      text-align:center;
+      margin-bottom:40px;
+    }
+
+    .hero h1{
+      font-size:48px;
+      margin-bottom:12px;
+      background:linear-gradient(to right,#38bdf8,#a78bfa);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+
+    .hero p{
+      color:#94a3b8;
+      font-size:18px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+      gap:24px;
+    }
+
+    .card{
+      background:rgba(255,255,255,0.05);
+      border:1px solid rgba(255,255,255,0.08);
+      border-radius:24px;
+      padding:24px;
+      backdrop-filter:blur(12px);
+      transition:0.3s;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .card:hover{
+      transform:translateY(-4px);
+      border-color:#38bdf8;
+    }
+
+    .step{
+      font-size:14px;
+      color:#38bdf8;
+      margin-bottom:10px;
+      font-weight:600;
+      letter-spacing:1px;
+    }
+
+    .card h2{
+      margin-bottom:14px;
+      font-size:24px;
+    }
+
+    textarea{
+      width:100%;
+      min-height:180px;
+      border:none;
+      outline:none;
+      resize:none;
+      background:#0f172a;
+      color:white;
+      border-radius:16px;
+      padding:18px;
+      font-size:15px;
+      line-height:1.6;
+      border:1px solid rgba(255,255,255,0.08);
+    }
+
+    button{
+      margin-top:18px;
+      width:100%;
+      padding:14px;
+      border:none;
+      border-radius:14px;
+      background:linear-gradient(to right,#38bdf8,#8b5cf6);
+      color:white;
+      font-weight:700;
+      cursor:pointer;
+      transition:0.3s;
+      font-size:15px;
+    }
+
+    button:hover{
+      transform:scale(1.02);
+      opacity:0.95;
+    }
+
+    .chunks{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      margin-top:16px;
+    }
+
+    .chunk{
+      padding:12px;
+      border-radius:14px;
+      background:#1e293b;
+      border:1px solid rgba(255,255,255,0.08);
+      animation:fadeIn 0.4s ease;
+    }
+
+    .vector{
+      margin-top:10px;
+      color:#a5b4fc;
+      font-size:13px;
+      line-height:1.5;
+      background:#111827;
+      padding:10px;
+      border-radius:12px;
+    }
+
+    .query-box{
+      margin-top:20px;
+    }
+
+    input{
+      width:100%;
+      padding:16px;
+      border-radius:14px;
+      border:none;
+      outline:none;
+      background:#0f172a;
+      color:white;
+      border:1px solid rgba(255,255,255,0.08);
+      font-size:15px;
+    }
+
+    .retrieved{
+      border:1px solid #38bdf8 !important;
+      background:#0c4a6e !important;
+    }
+
+    .final-answer{
+      margin-top:20px;
+      padding:20px;
+      border-radius:16px;
+      background:#111827;
+      border:1px solid rgba(255,255,255,0.08);
+      line-height:1.8;
+      color:#e2e8f0;
+    }
+
+    .flow{
+      margin-top:40px;
+      display:flex;
+      justify-content:center;
+      gap:20px;
+      flex-wrap:wrap;
+    }
+
+    .flow-box{
+      padding:18px 28px;
+      border-radius:16px;
+      background:#111827;
+      border:1px solid rgba(255,255,255,0.08);
+      font-weight:700;
+      color:#38bdf8;
+    }
+
+    .arrow{
+      font-size:28px;
+      color:#64748b;
+      display:flex;
+      align-items:center;
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(10px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0px);
+      }
+    }
+
+    .highlight{
+      color:#38bdf8;
+      font-weight:bold;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>RAG Simulator</h1>
+    <p>
+      Understand Retrieval Augmented Generation visually —
+      Chunking → Embeddings → Retrieval → Augmentation → Generation
+    </p>
+  </div>
+
+  <div class="flow">
+    <div class="flow-box">Documents</div>
+    <div class="arrow">→</div>
+    <div class="flow-box">Chunking</div>
+    <div class="arrow">→</div>
+    <div class="flow-box">Embeddings</div>
+    <div class="arrow">→</div>
+    <div class="flow-box">Vector DB</div>
+    <div class="arrow">→</div>
+    <div class="flow-box">Retrieval</div>
+    <div class="arrow">→</div>
+    <div class="flow-box">LLM Generation</div>
+  </div>
+
+  <br><br>
+
+  <div class="grid">
+
+    <!-- DOCUMENT INPUT -->
+    <div class="card">
+      <div class="step">STEP 1</div>
+      <h2>Input Documents</h2>
+
+      <textarea id="documentInput">
+Google Maps helps users navigate from one place to another.
+
+AI can personalize routes based on user preference.
+
+Some users prefer scenic routes while others prefer faster routes.
+
+RAG systems retrieve information from external knowledge bases before generating answers.
+
+Embeddings convert text into vectors in semantic space.
+
+Vector databases help store embeddings efficiently.
+      </textarea>
+
+      <button onclick="processRAG()">
+        Process Documents
+      </button>
+    </div>
+
+    <!-- CHUNKING -->
+    <div class="card">
+      <div class="step">STEP 2</div>
+      <h2>Chunking</h2>
+
+      <p style="color:#94a3b8;margin-bottom:16px;">
+        Large documents are split into smaller chunks.
+      </p>
+
+      <div class="chunks" id="chunksContainer"></div>
+    </div>
+
+    <!-- EMBEDDINGS -->
+    <div class="card">
+      <div class="step">STEP 3</div>
+      <h2>Embeddings / Vectors</h2>
+
+      <p style="color:#94a3b8;margin-bottom:16px;">
+        Each chunk is converted into a vector representation.
+      </p>
+
+      <div id="embeddingContainer"></div>
+    </div>
+
+    <!-- RETRIEVAL -->
+    <div class="card">
+      <div class="step">STEP 4</div>
+      <h2>Retrieval</h2>
+
+      <p style="color:#94a3b8;">
+        User query is converted into embedding and matched with similar chunks.
+      </p>
+
+      <div class="query-box">
+        <input
+          id="queryInput"
+          placeholder="Ask a question..."
+          value="How does RAG work?"
+        />
+      </div>
+
+      <button onclick="retrieveChunks()">
+        Retrieve Relevant Chunks
+      </button>
+
+      <div class="chunks" id="retrievalContainer"></div>
+    </div>
+
+    <!-- GENERATION -->
+    <div class="card">
+      <div class="step">STEP 5</div>
+      <h2>Augmentation + Generation</h2>
+
+      <p style="color:#94a3b8;">
+        Retrieved chunks are added to the prompt before the LLM generates the final answer.
+      </p>
+
+      <button onclick="generateAnswer()">
+        Generate Answer
+      </button>
+
+      <div class="final-answer" id="answerBox">
+        Waiting for generation...
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+
+let chunks = [];
+let embeddings = [];
+let retrievedChunks = [];
+
+function fakeEmbedding(text){
+  return [
+    Math.random().toFixed(2),
+    Math.random().toFixed(2),
+    Math.random().toFixed(2),
+    Math.random().toFixed(2),
+    Math.random().toFixed(2)
+  ];
+}
+
+function processRAG(){
+
+  const text = document.getElementById("documentInput").value;
+
+  chunks = text
+    .split(".")
+    .map(chunk => chunk.trim())
+    .filter(chunk => chunk.length > 0);
+
+  const chunksContainer = document.getElementById("chunksContainer");
+  chunksContainer.innerHTML = "";
+
+  chunks.forEach((chunk,index)=>{
+
+    const div = document.createElement("div");
+    div.className = "chunk";
+    div.innerHTML = `
+      <span class="highlight">Chunk ${index+1}</span><br><br>
+      ${chunk}
+    `;
+
+    chunksContainer.appendChild(div);
+
+  });
+
+  embeddings = chunks.map(chunk => ({
+    text: chunk,
+    vector: fakeEmbedding(chunk)
+  }));
+
+  const embeddingContainer =
+    document.getElementById("embeddingContainer");
+
+  embeddingContainer.innerHTML = "";
+
+  embeddings.forEach((item,index)=>{
+
+    const div = document.createElement("div");
+
+    div.className = "vector";
+
+    div.innerHTML = `
+      <b>Chunk ${index+1}</b><br>
+      "${item.text}"<br><br>
+      Vector:
+      [ ${item.vector.join(", ")} ]
+    `;
+
+    embeddingContainer.appendChild(div);
+
+  });
+
+}
+
+function retrieveChunks(){
+
+  const query =
+    document.getElementById("queryInput").value.toLowerCase();
+
+  retrievedChunks = [];
+
+  chunks.forEach(chunk=>{
+
+    const lower = chunk.toLowerCase();
+
+    if(
+      query.includes("rag") && lower.includes("rag")
+      ||
+      query.includes("embedding") && lower.includes("embedding")
+      ||
+      query.includes("route") && lower.includes("route")
+      ||
+      query.includes("maps") && lower.includes("maps")
+      ||
+      query.includes("vector") && lower.includes("vector")
+    ){
+      retrievedChunks.push(chunk);
+    }
+
+  });
+
+  if(retrievedChunks.length === 0){
+    retrievedChunks.push(chunks[0]);
+  }
+
+  const retrievalContainer =
+    document.getElementById("retrievalContainer");
+
+  retrievalContainer.innerHTML = "";
+
+  retrievedChunks.forEach((chunk,index)=>{
+
+    const div = document.createElement("div");
+
+    div.className = "chunk retrieved";
+
+    div.innerHTML = `
+      <span class="highlight">
+        Retrieved Chunk ${index+1}
+      </span><br><br>
+      ${chunk}
+    `;
+
+    retrievalContainer.appendChild(div);
+
+  });
+
+}
+
+function generateAnswer(){
+
+  const query =
+    document.getElementById("queryInput").value;
+
+  const answerBox =
+    document.getElementById("answerBox");
+
+  const context =
+    retrievedChunks.join(". ");
+
+  answerBox.innerHTML = `
+    <b>User Query:</b><br>
+    ${query}
+    <br><br>
+
+    <b>Retrieved Context (Augmentation):</b><br>
+    ${context}
+    <br><br>
+
+    <b>LLM Generated Answer:</b><br>
+    Based on the retrieved chunks, the system understands the user query
+    and generates a grounded response using external context instead of
+    relying only on its pre-trained knowledge.
+  `;
+
+}
+
+processRAG();
+
+</script>
+
+</body>
+</html>
